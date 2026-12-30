@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#204634">
+  <title>Restaurante Mi Morena · Cuentas fiadas</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8f5ef;
+      --ink: #262c25;
+      --muted: #62665b;
+      --line: #e9e2d6;
+      --green: #204634;
+      --mint: #e9f0e8;
+      --orange: #963e21;
+      --peach: #f7ebe3;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, h3, h4, p, ul { margin: 0; }
+    input, select, button { font: inherit; }
+    button, select, .button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    :disabled { cursor: default; }
+    :focus-visible { outline: 3px solid #b55a32; outline-offset: 2px; }
+    .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .top { background: var(--green); color: #fffaf0; }
+    .top-inner, main { width: min(100%, 1030px); margin-inline: auto; }
+    .top-inner { display: flex; align-items: center; gap: 12px; padding: 18px 16px; }
+    .mark { width: 43px; height: 43px; flex: none; display: grid; place-items: center;
+      border-radius: 12px; background: #f0d9b4; color: var(--green); }
+    .mark .icon { width: 25px; height: 25px; }
+    .brand { font: 700 clamp(1.25rem, 4vw, 1.55rem)/1.12 Georgia, serif; }
+    .brand-note { font-size: .78rem; margin-top: 4px; color: #e1e7d8; }
+    main { padding: 22px 16px calc(94px + env(safe-area-inset-bottom)); }
+    .page-head { margin-bottom: 16px; }
+    h1 { font: 700 clamp(1.9rem, 5vw, 2.5rem)/1.12 Georgia, serif; letter-spacing: -.035em; }
+    .page-head p { margin-top: 6px; color: var(--muted); font-size: .9rem; }
+    .layout, .stack { display: grid; gap: 12px; align-content: start; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 17px;
+      padding: 14px; min-width: 0; box-shadow: 0 2px 5px #4d321706; }
+    .backup-card { margin-top: 12px; }
+    .backup-note { color: var(--muted); font-size: .85rem; line-height: 1.4; margin-bottom: 12px; }
+    .backup-actions { display: grid; gap: 8px; }
+    .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+      font-size: 1rem; font-weight: 750; }
+    .section-head .icon { color: var(--green); }
+    label { display: block; margin-bottom: 6px; font-weight: 700; font-size: .86rem; }
+    .field { width: 100%; min-height: 49px; border: 1px solid #d7d0c4;
+      border-radius: 10px; padding: 10px 12px; background: #fff; color: var(--ink); }
+    select.field { appearance: none; font-weight: 700; background: #fbfaf6; padding-right: 38px; }
+    .select-wrap { position: relative; }
+    .select-wrap .icon { pointer-events: none; position: absolute; right: 12px; top: 14px; }
+    .menu, .records, .actions, form.fields { display: grid; gap: 8px; }
+    form.fields { gap: 12px; }
+    .dish, .record, .order-row { display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; min-width: 0; }
+    .dish { width: 100%; text-align: left; padding: 8px 10px 8px 12px; min-height: 57px;
+      border: 1px solid var(--line); border-radius: 11px; background: #fcfaf6; color: var(--ink); }
+    .dish:active { background: var(--mint); }
+    .dish:disabled { opacity: .65; }
+    .item-copy { display: grid; gap: 3px; min-width: 0; }
+    .item-name { font-weight: 700; font-size: .93rem; overflow-wrap: anywhere; }
+    .item-note, .empty { font-size: .84rem; color: var(--muted); }
+    .dish .item-note { color: var(--green); font-weight: 700; }
+    .plus, .icon-button { display: inline-grid; place-items: center; flex: none;
+      border: 0; border-radius: 9px; background: var(--mint); color: var(--green); }
+    .plus { width: 34px; height: 34px; }
+    .icon-button { min-width: 44px; min-height: 44px; }
+    .icon-button.danger { background: var(--peach); color: var(--orange); }
+    .stepper, .record-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+    .stepper output { min-width: 24px; text-align: center; font-weight: 750; }
+    .order-row, .record { padding-top: 8px; border-top: 1px solid var(--line); }
+    .order-row { padding-bottom: 7px; }
+    .record:first-child { padding-top: 0; border-top: 0; }
+    .records { list-style: none; padding: 0; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid transparent; font-weight: 750; font-size: .89rem;
+      text-decoration: none; text-align: center; line-height: 1.2; }
+    .primary { background: var(--green); color: #fff; }
+    .primary:hover:not(:disabled) { background: #183a2a; }
+    .secondary { background: #fff; color: var(--green); border-color: #c8d5c9; }
+    .warm { background: var(--orange); color: #fff; }
+    .button:disabled { background: #f3f0e9; border-color: #e7e1d7; color: #68665d; }
+    .total-line { display: flex; justify-content: space-between; align-items: center; gap: 7px;
+      font-size: .9rem; font-weight: 750; padding: 10px 0; margin-top: 7px; border-top: 1px solid var(--line); }
+    .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .balance-card { background: var(--mint); border-color: #d6e2d5; }
+    .balance-card .section-head { margin-bottom: 4px; }
+    .balance-amount { display: block; font: 700 2rem/1.15 Georgia, serif; color: var(--green); margin-bottom: 11px; }
+    .bottom { position: fixed; z-index: 2; inset: auto 0 0; background: #fff;
+      border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -3px 14px #4c32100a; }
+    .nav-inner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px; padding: 6px 12px; width: min(100%, 610px); margin-inline: auto; }
+    .nav-button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 54px;
+      border: 0; border-radius: 10px; background: #fff; color: var(--muted); font-size: .78rem; font-weight: 750; }
+    .nav-button[aria-current="page"] { background: var(--mint); color: var(--green); }
+    .toast { position: fixed; z-index: 3; bottom: calc(77px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px);
+      padding: 10px 14px; border-radius: 10px; background: #243b2f; color: #fff;
+      font-size: .86rem; pointer-events: none; box-shadow: 0 3px 12px #0002; }
+    .toast:empty, .dialog-status:empty { display: none; }
+    dialog { width: min(calc(100vw - 20px), 510px); max-height: 91dvh;
+      padding: 13px; border: 1px solid var(--line); border-radius: 17px; color: var(--ink); }
+    dialog::backdrop { background: #172c22aa; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .dialog-head h2 { font-size: 1rem; }
+    .receipt { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--green); padding: 14px; }
+    .receipt-head { text-align: center; padding-bottom: 11px; border-bottom: 1px dashed #c5c1b8; }
+    .receipt-head h3 { font: 700 1.36rem/1.2 Georgia, serif; color: var(--green); margin-bottom: 4px; }
+    .receipt-client, .receipt-day { margin: 12px 0; overflow-wrap: anywhere; }
+    .receipt-day h4 { margin-bottom: 4px; font-size: .85rem; text-transform: capitalize; }
+    .receipt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px; padding: 5px 0; font-size: .85rem; }
+    .receipt-row small { display: block; margin-top: 2px; color: var(--muted); }
+    .receipt-total { border-top: 1px dashed #c5c1b8; margin-top: 12px; padding-top: 12px; text-align: right; }
+    .receipt-total p { font-size: .79rem; font-weight: 800; letter-spacing: .04em; }
+    .receipt-total strong { font-size: 1.7rem; color: var(--green); }
+    .dialog-actions { margin-top: 11px; }
+    .dialog-status { color: var(--muted); font-size: .83rem; margin-top: 8px; }
+    @media (hover: hover) { .dish:hover:not(:disabled) { border-color: #adc1ae; background: #f5f7f1; } }
+    @media (max-width: 739px) {
+      #page-account.has-draft { padding-bottom: 58px; }
+      .has-draft #save { position: fixed; z-index: 2; bottom: calc(73px + env(safe-area-inset-bottom));
+        left: 16px; width: calc(100% - 32px); box-shadow: 0 3px 12px #143a2c40; }
+      main:has(#page-account.has-draft:not([hidden])) + .bottom + .toast {
+        bottom: calc(129px + env(safe-area-inset-bottom));
+      }
+    }
+    @media (min-width: 740px) {
+      .top-inner { padding: 21px 24px; }
+      main { padding: 27px 24px 105px; }
+      .page-head { margin-bottom: 20px; }
+      .layout { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); align-items: start; }
+      .layout, .stack { gap: 16px; }
+      .card { padding: 17px; }
+      .backup-card { margin-top: 16px; }
+      .backup-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-brand" viewBox="0 0 24 24"><path d="M3 16h18M2 20h20M5 16v-2a7 7 0 0 1 14 0v2M12 7V4m-1 0h2"/></symbol>
+    <symbol id="i-order" viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9zM8 11h8m-8 4h8"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 4a3 3 0 0 1 0 6m2 4a4 4 0 0 1 3 4v2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8Zm5-3V6m4 3V4m4 5V6"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-4a2 2 0 0 0 0 4h4"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 5-5 3 3 3-3 5 5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4-1L20 7l-4-4L4 15Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-7 4v5m3-5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 5 3.5 8 7 9 3.5-1 7-4 7-9V6l-7-3Z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Zm3 0v5h8V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="top-inner">
+      <div class="mark"><svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg></div>
+      <div><p class="brand">Restaurante Mi Morena</p><p class="brand-note">Cuentas fiadas</p></div>
+    </div>
+  </header>
+  <main>
+    <section id="page-account" aria-labelledby="account-title">
+      <div class="page-head"><h1 id="account-title">Anotar cuenta</h1><p>Elige un cliente y toca los platos de su pedido.</p></div>
+      <div class="layout">
+        <div class="stack">
+          <div class="card">
+            <label class="section-head" for="customer"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg> Cliente</label>
+            <div class="select-wrap">
+              <select class="field" id="customer"></select>
+              <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+            </div>
+          </div>
+          <section class="card" aria-labelledby="menu-title">
+            <h2 class="section-head" id="menu-title"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg> Menú del día</h2>
+            <div class="menu" id="menu"></div>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="card" aria-labelledby="order-title">
+            <h2 class="section-head" id="order-title"><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg> Pedido de hoy</h2>
+            <div id="order"></div>
+            <div class="total-line"><span>Total del pedido</span><output class="money" id="subtotal" aria-live="polite">$0</output></div>
+            <button class="button primary" id="save" type="button">Guardar en la cuenta</button>
+          </section>
+          <section class="card balance-card" aria-labelledby="balance-title">
+            <h2 class="section-head" id="balance-title"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg> Saldo pendiente</h2>
+            <output class="money balance-amount" id="balance" aria-live="polite">$0</output>
+            <div class="actions">
+              <button class="button secondary" id="preview" type="button"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg> Ver Comprobante (Foto)</button>
+              <button class="button warm" id="settle" type="button">Liquidar Cuenta</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="page-customers" aria-labelledby="customers-title" hidden>
+      <div class="page-head"><h1 id="customers-title">Clientes</h1></div>
+      <div class="layout">
+        <section class="card" aria-labelledby="new-customer">
+          <h2 class="section-head" id="new-customer"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg> Nuevo cliente</h2>
+          <form class="fields" id="customer-form">
+            <div><label for="customer-name">Nombre</label><input class="field" id="customer-name" autocomplete="off" maxlength="80" required></div>
+            <div><label for="customer-phone">Número de WhatsApp</label><input class="field" id="customer-phone" type="tel" autocomplete="off" placeholder="300 123 4567" maxlength="24" required></div>
+            <button class="button primary" type="submit">Agregar cliente</button>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="customers-list-title">
+          <h2 class="section-head" id="customers-list-title"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg> Lista de clientes</h2>
+          <ul class="records" id="customers-list"></ul>
+        </section>
+      </div>
+      <section class="card backup-card" aria-labelledby="backup-title">
+        <h2 class="section-head" id="backup-title"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Respaldo de seguridad</h2>
+        <p class="backup-note">Cada cambio se guarda automáticamente en la doble memoria del celular. Si quieres una copia aparte o pasar las cuentas a otro teléfono, usa estos botones.</p>
+        <div class="backup-actions">
+          <button class="button secondary" id="backup-export" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> Guardar respaldo</button>
+          <button class="button secondary" id="backup-import" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Restaurar respaldo</button>
+        </div>
+        <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      </section>
+    </section>
+    <section id="page-dishes" aria-labelledby="dishes-title" hidden>
+      <div class="page-head"><h1 id="dishes-title">Platos</h1></div>
+      <div class="layout">
+        <section class="card" aria-labelledby="dish-form-title">
+          <h2 class="section-head" id="dish-form-title">Nuevo plato o sopa</h2>
+          <form class="fields" id="dish-form">
+            <div><label for="dish-name">Nombre</label><input class="field" id="dish-name" autocomplete="off" maxlength="100" required></div>
+            <div><label for="dish-price">Precio en pesos colombianos</label><input class="field" id="dish-price" inputmode="numeric" placeholder="$10.000" maxlength="15" required></div>
+            <button class="button primary" id="dish-submit" type="submit">Agregar plato</button>
+            <button class="button secondary" id="cancel-edit" type="button" hidden>Cancelar edición</button>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="dishes-list-title">
+          <h2 class="section-head" id="dishes-list-title"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg> Platos del menú</h2>
+          <ul class="records" id="dishes-list"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom" aria-label="Navegación principal">
+    <div class="nav-inner">
+      <button class="nav-button" type="button" aria-controls="page-account" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg> Anotar</button>
+      <button class="nav-button" type="button" aria-controls="page-customers"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg> Clientes</button>
+      <button class="nav-button" type="button" aria-controls="page-dishes"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg> Platos</button>
+    </div>
+  </nav>
+  <div id="toast" class="toast" role="status"></div>
+  <dialog id="receipt-dialog" aria-labelledby="receipt-title">
+    <div class="dialog-head">
+      <h2 id="receipt-title">Comprobante de cuenta</h2>
+      <form method="dialog"><button class="icon-button" aria-label="Cerrar comprobante" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+    </div>
+    <article class="receipt" id="receipt"></article>
+    <div class="actions dialog-actions">
+      <button type="button" class="button secondary" id="photo"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg> Descargar / Compartir Foto</button>
+      <a class="button primary" id="whatsapp" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+    </div>
+    <p id="photo-status" class="dialog-status" role="status"></p>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const key = "mi-morena-cuentas-v1";
+    const dbName = "mi-morena-memoria-v1";
+    const storeName = "respaldo";
+    const money = (amount) => "$" + String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    const dayFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "full", timeZone: "UTC" });
+    const issueFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "long" });
+    const select = $("customer");
+    const dialog = $("receipt-dialog");
+    const receipt = $("receipt");
+    const photo = $("photo");
+    const photoStatus = $("photo-status");
+    const restoreFile = $("restore-file");
+    let toastTimer, editingId, photoJob, persistAsked = false;
+    let state = {
+      customers: [
+        { id: "andres", name: "Andrés", phone: "3000000001", orders: [] },
+        { id: "pedro", name: "Pedro", phone: "3000000002", orders: [] },
+        { id: "carlos", name: "Carlos", phone: "3000000003", orders: [] },
+        { id: "luis", name: "Luis", phone: "3000000004", orders: [] }
+      ],
+      dishes: [
+        { id: "arroz", name: "Arroz con pechuga y zaragoza", price: 10000 },
+        { id: "normal", name: "Sopa normal", price: 5000 },
+        { id: "costilla", name: "Sopa de costilla", price: 12000 }
+      ],
+      selected: "andres",
+      drafts: {},
+      updatedAt: 0
+    };
+
+    function notify(message) {
+      clearTimeout(toastTimer);
+      $("toast").textContent = message;
+      toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 4200);
+    }
+
+    function normalizeState(saved) {
+      if (!saved || !Array.isArray(saved.customers) || !Array.isArray(saved.dishes) || !saved.drafts || typeof saved.drafts !== "object") {
+        throw new Error("Datos inválidos");
+      }
+      if (!saved.customers.some((c) => c.id === saved.selected)) {
+        saved.selected = saved.customers[0]?.id || "";
+      }
+      if (typeof saved.updatedAt !== "number") saved.updatedAt = 0;
+      return saved;
+    }
+
+    function readState(raw) {
+      return normalizeState(JSON.parse(raw));
+    }
+
+    function openMemoryDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("Sin IndexedDB"));
+        const req = indexedDB.open(dbName, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeMemoryDB(data) {
+      try {
+        const db = await openMemoryDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          tx.objectStore(storeName).put(data, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch {
+        // Guardado silencioso en espejo secundario; no interrumpe el uso diario.
+      }
+    }
+
+    async function readMemoryDB() {
+      try {
+        const db = await openMemoryDB();
+        const saved = await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return saved ? normalizeState(saved) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function requestPersistentStorage() {
+      if (persistAsked) return;
+      persistAsked = true;
+      try {
+        navigator.storage?.persist?.().catch(() => {});
+      } catch {
+        // Ignorar si el navegador no soporta storage.persist.
+      }
+    }
+
+    let hadLocalStorage = false;
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        state = readState(stored);
+        hadLocalStorage = true;
+      }
+    } catch {
+      notify("No se pudo acceder a los datos guardados del navegador.");
+    }
+
+    async function syncMemoryOnStart() {
+      requestPersistentStorage();
+      const mirror = await readMemoryDB();
+      if (mirror && (!hadLocalStorage || mirror.updatedAt > state.updatedAt)) {
+        state = mirror;
+        try {
+          localStorage.setItem(key, JSON.stringify(state));
+        } catch {}
+        refresh("Cuentas recuperadas automáticamente desde la memoria interna.");
+      } else {
+        try {
+          if (!hadLocalStorage) localStorage.setItem(key, JSON.stringify(state));
+        } catch {}
+        writeMemoryDB(state);
+      }
+    }
+
+    function save(update) {
+      try {
+        const stored = localStorage.getItem(key);
+        const next = stored ? readState(stored) : structuredClone(state);
+        update(next);
+        next.updatedAt = Date.now();
+        localStorage.setItem(key, JSON.stringify(next));
+        state = next;
+        writeMemoryDB(next);
+        requestPersistentStorage();
+        return true;
+      } catch {
+        notify("No se pudo guardar el cambio. Vuelve a intentarlo.");
+        return false;
+      }
+    }
+
+    function node(tag, className, content) {
+      const result = document.createElement(tag);
+      if (className) result.className = className;
+      if (content !== undefined) result.textContent = content;
+      return result;
+    }
+
+    function icon(name) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      const use = document.createElementNS(ns, "use");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      use.setAttribute("href", "#i-" + name);
+      svg.append(use);
+      return svg;
+    }
+
+    function iconButton(name, label, action) {
+      const button = node("button", name === "trash" ? "icon-button danger" : "icon-button");
+      button.type = "button";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.append(icon(name));
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    function itemCopy(name, note) {
+      const copy = node("span", "item-copy");
+      copy.append(node("span", "item-name", name), node("span", "item-note", note));
+      return copy;
+    }
+
+    function localDay(date = new Date()) {
+      return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+        .map((part) => String(part).padStart(2, "0")).join("-");
+    }
+
+    function selectedCustomer() {
+      return state.customers.find((customer) => customer.id === state.selected);
+    }
+
+    function pending(customer) {
+      return customer.orders.filter((order) => !order.paidAt);
+    }
+
+    function total(items) {
+      return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    }
+
+    function balance(customer) {
+      return pending(customer).reduce((sum, order) => sum + total(order.items), 0);
+    }
+
+    function draftItems(data, customerId) {
+      const draft = data.drafts[customerId] || {};
+      return data.dishes.filter((dish) => draft[dish.id] > 0)
+        .map(({ name, price, id }) => ({ id, name, price, quantity: draft[id] }));
+    }
+
+    function renderAccount() {
+      const current = selectedCustomer();
+      select.replaceChildren(...state.customers.map((customer) => new Option(customer.name, customer.id)));
+      if (!current) select.append(new Option("Agrega un cliente en Clientes", ""));
+      select.value = current?.id || "";
+      select.disabled = !current;
+      $("menu").replaceChildren();
+      if (!state.dishes.length) $("menu").append(node("p", "empty", "Agrega platos en la pestaña Platos."));
+      for (const dish of state.dishes) {
+        const button = node("button", "dish");
+        const plus = node("span", "plus");
+        plus.append(icon("plus"));
+        button.type = "button";
+        button.disabled = !current;
+        button.append(itemCopy(dish.name, money(dish.price)), plus);
+        button.addEventListener("click", () => adjust(dish.id, 1));
+        $("menu").append(button);
+      }
+      renderOrder();
+      const due = current ? balance(current) : 0;
+      $("balance").textContent = money(due);
+      $("settle").disabled = !due;
+      $("preview").disabled = !current;
+    }
+
+    function renderOrder(focusId) {
+      const container = $("order");
+      const items = draftItems(state, state.selected);
+      container.replaceChildren();
+      if (!items.length) container.append(node("p", "empty", "Aún no hay platos en el pedido."));
+      for (const item of items) {
+        const row = node("div", "order-row");
+        const stepper = node("div", "stepper");
+        const down = iconButton("minus", "Restar " + item.name, () => adjust(item.id, -1, true));
+        const up = iconButton("plus", "Sumar " + item.name, () => adjust(item.id, 1, true));
+        down.id = "less-" + item.id;
+        up.id = "more-" + item.id;
+        const count = node("output", "", item.quantity);
+        count.setAttribute("aria-label", "Cantidad de " + item.name);
+        stepper.append(down, count, up);
+        row.append(itemCopy(item.name, money(item.price * item.quantity)), stepper);
+        container.append(row);
+      }
+      $("subtotal").textContent = money(total(items));
+      $("save").disabled = !items.length;
+      $("page-account").classList.toggle("has-draft", Boolean(items.length));
+      if (focusId) ($(focusId) || container.querySelector("button") || $("menu").querySelector("button"))?.focus({ preventScroll: true });
+    }
+
+    function adjust(id, delta, stepper = false) {
+      const customer = selectedCustomer();
+      if (!customer) return;
+      if ((state.drafts[customer.id]?.[id] || 0) + delta > 999) {
+        notify("El máximo por plato en un pedido es 999.");
+        return;
+      }
+      if (save((next) => {
+        if (!next.customers.some((entry) => entry.id === customer.id) || !next.dishes.some((dish) => dish.id === id)) {
+          throw new Error("Cliente o plato eliminado");
+        }
+        const draft = next.drafts[customer.id] ||= {};
+        const quantity = (draft[id] || 0) + delta;
+        if (quantity > 999) throw new Error("Cantidad máxima");
+        if (quantity > 0) draft[id] = quantity;
+        else delete draft[id];
+      })) renderOrder(stepper ? (delta > 0 ? "more-" : "less-") + id : null);
+    }
+
+    function renderLists() {
+      const customers = $("customers-list");
+      const dishes = $("dishes-list");
+      customers.replaceChildren();
+      dishes.replaceChildren();
+      if (!state.customers.length) customers.append(node("li", "empty", "Aún no hay clientes registrados."));
+      if (!state.dishes.length) dishes.append(node("li", "empty", "Aún no hay platos registrados."));
+      for (const customer of state.customers) {
+        const row = node("li", "record");
+        row.append(itemCopy(customer.name, "Saldo pendiente: " + money(balance(customer))),
+          iconButton("trash", "Eliminar a " + customer.name, () => removeCustomer(customer)));
+        customers.append(row);
+      }
+      for (const dish of state.dishes) {
+        const row = node("li", "record");
+        const actions = node("div", "record-actions");
+        actions.append(iconButton("edit", "Editar " + dish.name, () => editDish(dish)),
+          iconButton("trash", "Eliminar " + dish.name, () => removeDish(dish)));
+        row.append(itemCopy(dish.name, money(dish.price)), actions);
+        dishes.append(row);
+      }
+    }
+
+    function refresh(message) {
+      renderAccount();
+      renderLists();
+      if (message) notify(message);
+    }
+
+    function removeCustomer(customer) {
+      const due = balance(customer);
+      const detail = due ? " Se eliminará su saldo pendiente de " + money(due) + "." : "";
+      if (!confirm("¿Eliminar a " + customer.name + " y el historial de su cuenta?" + detail)) return;
+      if (save((next) => {
+        next.customers = next.customers.filter((entry) => entry.id !== customer.id);
+        delete next.drafts[customer.id];
+        if (next.selected === customer.id) next.selected = next.customers[0]?.id || "";
+      })) refresh("Cliente eliminado.");
+    }
+
+    function editDish(dish) {
+      editingId = dish.id;
+      $("dish-name").value = dish.name;
+      $("dish-price").value = money(dish.price);
+      $("dish-form-title").textContent = "Editar plato";
+      $("dish-submit").textContent = "Guardar cambios";
+      $("cancel-edit").hidden = false;
+      $("dish-price").focus();
+      $("dish-price").select();
+    }
+
+    function resetDishForm() {
+      editingId = null;
+      $("dish-form").reset();
+      $("dish-name").setCustomValidity("");
+      $("dish-price").setCustomValidity("");
+      $("dish-form-title").textContent = "Nuevo plato o sopa";
+      $("dish-submit").textContent = "Agregar plato";
+      $("cancel-edit").hidden = true;
+    }
+
+    function removeDish(dish) {
+      if (!confirm("¿Eliminar «" + dish.name + "» del menú?")) return;
+      if (save((next) => {
+        next.dishes = next.dishes.filter((entry) => entry.id !== dish.id);
+        for (const draft of Object.values(next.drafts)) delete draft[dish.id];
+      })) {
+        if (editingId === dish.id) resetDishForm();
+        refresh("Plato eliminado del menú.");
+      }
+    }
+
+    function exportBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = node("a");
+        link.href = url;
+        link.download = "respaldo-mi-morena-" + localDay() + ".json";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        notify("Respaldo guardado en el celular.");
+      } catch {
+        notify("No se pudo crear el archivo de respaldo.");
+      }
+    }
+
+    async function importBackup(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const restored = readState(text);
+        const totalClients = restored.customers.length;
+        const totalDishes = restored.dishes.length;
+        if (!confirm("¿Restaurar este respaldo (" + totalClients + " clientes y " + totalDishes + " platos)? Se reemplazarán los datos actuales de este celular.")) {
+          return;
+        }
+        restored.updatedAt = Date.now();
+        localStorage.setItem(key, JSON.stringify(restored));
+        state = restored;
+        writeMemoryDB(restored);
+        resetDishForm();
+        refresh("Respaldo restaurado correctamente.");
+      } catch {
+        notify("El archivo seleccionado no es un respaldo válido.");
+      } finally {
+        restoreFile.value = "";
+      }
+    }
+
+    function showReceipt() {
+      const customer = selectedCustomer();
+      if (!customer) return;
+      const now = new Date();
+      const issued = "Fecha de emisión: " + issueFormat.format(now);
+      const client = "Cliente: " + customer.name;
+      const due = money(balance(customer));
+      const message = ["*Restaurante Mi Morena*", "Comprobante de cuenta", issued, client];
+      const header = node("header", "receipt-head");
+      header.append(node("h3", "", "Restaurante Mi Morena"), node("p", "item-note", issued));
+      const customerLine = node("p", "receipt-client");
+      customerLine.append("Cliente: ", node("strong", "", customer.name));
+      receipt.replaceChildren(header, customerLine);
+
+      const days = new Map();
+      for (const order of pending(customer)) {
+        if (!days.has(order.day)) days.set(order.day, []);
+        days.get(order.day).push(...order.items);
+      }
+      if (!days.size) {
+        receipt.append(node("p", "empty", "Sin consumos pendientes."));
+        message.push("", "Sin consumos pendientes.");
+      }
+      for (const day of [...days.keys()].sort().reverse()) {
+        const label = dayFormat.format(new Date(day + "T12:00:00Z"));
+        const section = node("section", "receipt-day");
+        section.append(node("h4", "", label));
+        message.push("", "*" + label + "*");
+        for (const item of days.get(day)) {
+          const description = item.quantity + " × " + item.name;
+          const unitPrice = money(item.price) + " c/u";
+          const amount = money(item.price * item.quantity);
+          const line = node("div", "receipt-row");
+          const copy = node("span", "", description);
+          copy.append(node("small", "", unitPrice));
+          line.append(copy, node("strong", "money", amount));
+          section.append(line);
+          message.push("• " + description + " (" + unitPrice + ") — " + amount);
+        }
+        receipt.append(section);
+      }
+      const summary = node("footer", "receipt-total");
+      summary.append(node("p", "", "TOTAL A PAGAR"), node("strong", "money", due));
+      receipt.append(summary);
+      message.push("", "*TOTAL A PAGAR: " + due + "*");
+      $("whatsapp").href = "https://wa.me/57" + customer.phone + "?text=" + encodeURIComponent(message.join("\n"));
+
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      const slug = customer.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      photoJob = { name: "comprobante-" + (slug || "cliente") + "-" + localDay(now) + ".png" };
+      preparePhoto(photoJob);
+    }
+
+    async function loadCapture() {
+      if (typeof window.html2canvas === "function") return;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+        script.onload = () => { script.remove(); resolve(); };
+        script.onerror = () => { script.remove(); reject(new Error("CDN no disponible")); };
+        document.head.append(script);
+      });
+    }
+
+    async function preparePhoto(job) {
+      photo.disabled = true;
+      photoStatus.textContent = "Preparando la foto…";
+      try {
+        await loadCapture();
+        if (photoJob !== job || !dialog.open) return;
+        const width = receipt.offsetWidth;
+        const height = receipt.offsetHeight;
+        const scale = Math.min(3, Math.sqrt(12000000 / (width * height)), 16000 / height);
+        const canvas = await window.html2canvas(receipt, { scale, backgroundColor: "#ffffff", logging: false });
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("No se generó la imagen");
+        job.file = new File([blob], job.name, { type: "image/png" });
+        if (photoJob === job) photoStatus.textContent = "";
+      } catch {
+        if (photoJob === job) photoStatus.textContent = "No se pudo preparar la foto. Revisa tu conexión y vuelve a intentarlo.";
+      } finally {
+        if (photoJob === job) photo.disabled = false;
+      }
+    }
+
+    async function sharePhoto() {
+      const job = photoJob;
+      if (!job?.file) {
+        if (job) await preparePhoto(job);
+        return;
+      }
+      const payload = { files: [job.file] };
+      try {
+        if (navigator.share && navigator.canShare?.(payload)) {
+          await navigator.share(payload);
+          return;
+        }
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+      const url = URL.createObjectURL(job.file);
+      const link = node("a");
+      link.href = url;
+      link.download = job.name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
+    const nav = [...document.querySelectorAll(".nav-button")];
+    for (const button of nav) {
+      button.addEventListener("click", () => {
+        if (button.hasAttribute("aria-current")) return;
+        for (const tab of nav) {
+          const active = tab === button;
+          $(tab.getAttribute("aria-controls")).hidden = !active;
+          if (active) tab.setAttribute("aria-current", "page");
+          else tab.removeAttribute("aria-current");
+        }
+        window.scrollTo(0, 0);
+      });
+    }
+
+    select.addEventListener("change", () => {
+      const selected = select.value;
+      if (save((next) => {
+        if (next.customers.some((customer) => customer.id === selected)) next.selected = selected;
+      })) refresh();
+      else select.value = state.selected;
+    });
+
+    $("save").addEventListener("click", () => {
+      const customer = selectedCustomer();
+      if (!customer) return;
+      if (save((next) => {
+        const entry = next.customers.find((person) => person.id === customer.id);
+        const items = draftItems(next, customer.id).map(({ name, price, quantity }) => ({ name, price, quantity }));
+        if (!entry || !items.length) throw new Error("Pedido no disponible");
+        entry.orders.push({ day: localDay(), items, paidAt: null });
+        delete next.drafts[customer.id];
+      })) refresh("Pedido guardado en la cuenta de " + customer.name + ".");
+    });
+
+    $("settle").addEventListener("click", () => {
+      const customer = selectedCustomer();
+      if (!customer) return;
+      const unpaid = pending(customer);
+      const due = balance(customer);
+      if (!due || !confirm("¿Registrar el pago de " + money(due) + " de " + customer.name + "?")) return;
+      if (save((next) => {
+        const entry = next.customers.find((person) => person.id === customer.id);
+        if (!entry || JSON.stringify(unpaid) !== JSON.stringify(pending(entry))) throw new Error("La cuenta cambió");
+        const paidAt = new Date().toISOString();
+        for (const order of pending(entry)) order.paidAt = paidAt;
+      })) refresh("Cuenta liquidada. Saldo pendiente: $0.");
+    });
+
+    function fieldError(field, message) {
+      field.setCustomValidity(message);
+      field.reportValidity();
+    }
+
+    for (const field of document.querySelectorAll("input")) {
+      field.addEventListener("input", () => field.setCustomValidity(""));
+    }
+
+    $("customer-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameField = $("customer-name");
+      const phoneField = $("customer-phone");
+      const name = nameField.value.trim();
+      const phone = phoneField.value.trim().replace(/[\s().-]/g, "").replace(/^(?:\+?57|0057)(?=\d{10}$)/, "");
+      if (!name) return fieldError(nameField, "Escribe el nombre del cliente.");
+      if (!/^\d{10}$/.test(phone)) return fieldError(phoneField, "Escribe los 10 dígitos del número colombiano. Puedes incluir +57.");
+      const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      if (save((next) => {
+        next.customers.push({ id, name, phone, orders: [] });
+        if (!next.selected) next.selected = id;
+      })) {
+        event.currentTarget.reset();
+        refresh("Cliente agregado.");
+      }
+    });
+
+    $("dish-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameField = $("dish-name");
+      const priceField = $("dish-price");
+      const name = nameField.value.trim();
+      const value = priceField.value.trim().replace(/^\$\s*/, "");
+      const price = Number(value.replace(/\./g, ""));
+      if (!name) return fieldError(nameField, "Escribe el nombre del plato.");
+      if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(value) || price < 1 || price > 999999999) {
+        return fieldError(priceField, "Escribe un precio entero en pesos, por ejemplo $10.000.");
+      }
+      const id = editingId || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      const wasEditing = Boolean(editingId);
+      if (save((next) => {
+        const dish = next.dishes.find((entry) => entry.id === id);
+        if (dish) Object.assign(dish, { name, price });
+        else if (wasEditing) throw new Error("El plato fue eliminado");
+        else next.dishes.push({ id, name, price });
+      })) {
+        resetDishForm();
+        refresh(wasEditing ? "Plato actualizado." : "Plato agregado.");
+      }
+    });
+
+    $("cancel-edit").addEventListener("click", resetDishForm);
+    $("backup-export").addEventListener("click", exportBackup);
+    $("backup-import").addEventListener("click", () => restoreFile.click());
+    restoreFile.addEventListener("change", (event) => importBackup(event.target.files?.[0]));
+    $("preview").addEventListener("click", showReceipt);
+    photo.addEventListener("click", sharePhoto);
+    dialog.addEventListener("close", () => { if (!dialog.open) photoJob = null; });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key !== key || !event.newValue) return;
+      try {
+        state = readState(event.newValue);
+        if (editingId && !state.dishes.some((dish) => dish.id === editingId)) resetDishForm();
+        refresh();
+      } catch {
+        notify("No se pudieron cargar los cambios de otra pestaña.");
+      }
+    });
+
+    refresh();
+    syncMemoryOnStart();
+  </script>
+</body>
+</html>
